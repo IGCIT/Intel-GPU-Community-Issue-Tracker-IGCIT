@@ -82,6 +82,7 @@ body:
     attributes:
       label: GPU Driver Version
       options:
+        - 32.0.101.7095
         - 32.0.101.7092
         - 32.0.101.7088
         - 32.0.101.7085
