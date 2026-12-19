@@ -77,7 +77,7 @@ body:
       required: true
   - type: input
     attributes:
-      label: Other GPU Driver version
+      label: Other last working Driver
       description: "Specify your GPU driver version, if not present on the list"
   - type: markdown
     attributes:
