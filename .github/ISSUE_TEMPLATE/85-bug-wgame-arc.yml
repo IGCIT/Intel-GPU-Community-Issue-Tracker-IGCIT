@@ -95,6 +95,30 @@ body:
     attributes:
       label: Other GPU Driver version
       description: "Specify your GPU driver version, if not present on the list"
+  - type: dropdown
+    attributes:
+      label: Last known working driver
+      options:
+        - Issue is not a regression
+        - 32.0.101.9261
+        - 32.0.101.9175
+        - 32.0.101.9150
+        - 32.0.101.9034
+        - 32.0.101.9033
+        - 32.0.101.9030
+        - 32.0.101.8993
+        - 32.0.101.8992
+        - 32.0.101.8991
+        - 32.0.101.8974
+        - 32.0.101.8864
+        - Other (Please specify)
+      default: 0
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Other GPU Driver version
+      description: "Specify your GPU driver version, if not present on the list"
   - type: markdown
     attributes:
       value: '---'
