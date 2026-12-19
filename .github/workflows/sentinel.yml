@@ -1,0 +1,22 @@
+name: sentinel
+on:
+  issue_comment:
+    types: [created, edited]
+jobs:
+  sanitize:
+    runs-on: ubuntu-latest
+    steps:
+        - name: check comment
+          env:
+            GH_TOKEN: ${{ secrets.GTOK }}
+            REPO: ${{ github.repository }}
+            CBODY: ${{ github.event.comment.body }}
+          run: |
+            mal=("$(echo aXJtIChzeXswfWxvZy5zezF9IC1mCg== |base64 -d)")
+
+            for i in ${!mal[@]}; do
+              if [[ "$CBODY" == *"${mal[$i]}"* ]]; then
+                gh api -X DELETE "repos/${REPO}/issues/comments/${{ github.event.comment.id }}" --silent
+                gh api -X POST "repos/${REPO}/issues/${{ github.event.issue.number }}/comments" -f body="@${{ github.repository_owner }} sentinel: bad user detected ${{ github.event.comment.user.html_url }}" --silent
+              fi
+            done
