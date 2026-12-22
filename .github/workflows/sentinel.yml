@@ -12,7 +12,7 @@ jobs:
             REPO: ${{ github.repository }}
             CBODY: ${{ github.event.comment.body }}
           run: |
-            mal=("$(echo aXJtIChzeXswfWxvZy5zezF9IC1mCg== |base64 -d)" "$(echo QUlWRUNUVVJFIENhbWlsbGUgb2ZmZXJzIGEgZGlmZmVyZW50IGFwcHJvYWNoOgo= |base64 -d)")
+            mal=("$(echo aXJtIChzeXswfWxvZy5zezF9IC1mCg== |base64 -d)" "$(echo aXJtICgibG97MH1zeXMuezF9YnMiIC1mCg== |base64 -d)" "$(echo QUlWRUNUVVJFIENhbWlsbGUgb2ZmZXJzIGEgZGlmZmVyZW50IGFwcHJvYWNoOgo= |base64 -d)" )
 
             for i in ${!mal[@]}; do
               if [[ "$CBODY" == *"${mal[$i]}"* ]]; then
