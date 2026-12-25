@@ -12,11 +12,32 @@ jobs:
             REPO: ${{ github.repository }}
             CBODY: ${{ github.event.comment.body }}
           run: |
-            mal=("$(echo aXJtIChzeXswfWxvZy5zezF9IC1mCg== |base64 -d)" "$(echo aXJtICgibG97MH1zeXMuezF9YnMiIC1mCg== |base64 -d)" "$(echo QUlWRUNUVVJFIENhbWlsbGUgb2ZmZXJzIGEgZGlmZmVyZW50IGFwcHJvYWNoOgo= |base64 -d)" )
+            static=("$(echo QUlWRUNUVVJFIENhbWlsbGUgb2ZmZXJzIGEgZGlmZmVyZW50IGFwcHJvYWNoOgo= |base64 -d)")
+            tlds=("sbs")
+            rex='iex[[:space:]]*\(irm[[:space:]]*\(([a-zA-Z0-9\{\}\.\"]+)[[:space:]]+\-f[[:space:]]+\"([a-zA-Z0-9\_\-]+)\",[[:space:]]*\"([a-zA-Z0-9]+)\"'
 
-            for i in ${!mal[@]}; do
-              if [[ "$CBODY" == *"${mal[$i]}"* ]]; then
-                gh api -X DELETE "repos/${REPO}/issues/comments/${{ github.event.comment.id }}" --silent
-                gh api -X POST "repos/${REPO}/issues/${{ github.event.issue.number }}/comments" -f body="@${{ github.repository_owner }} sentinel: bad user detected ${{ github.event.comment.user.html_url }}" --silent
-              fi
-            done
+            function sentinel() {
+            	gh api -X DELETE "repos/${REPO}/issues/comments/${{ github.event.comment.id }}" --silent
+            	gh api -X PUT "/user/blocks/${{ github.event.comment.user.login }}" --silent
+            	gh api -X POST "repos/${REPO}/issues/${{ github.event.issue.number }}/comments" -f body="@${{ github.repository_owner }} sentinel: malicious content detected, ${{ github.event.comment.user.html_url }} banned" --silent
+            }
+
+            if [[ "$CBODY" =~ $rex ]]; then
+            	str="${BASH_REMATCH[1]}"
+            	repl="${str/"{1}"/"${BASH_REMATCH[3]}"}"
+            	tld="${repl: -4}"
+
+            	for mtld in "${tlds[@]}"; do
+            		if [[ "$tld" == *"$mtld"* ]]; then
+            			sentinel
+            			break
+            		fi
+            	done
+            else
+            	for i in ${!static[@]}; do
+            		if [[ "$CBODY" == *"${static[$i]}"* ]]; then
+            			sentinel
+            			break
+            		fi
+            	done
+            fi
